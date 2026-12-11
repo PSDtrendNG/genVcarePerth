@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Comment Generator - Perth x Vcare</title>
+  <style>
+    :root {
+      --primary: #0d3b66;
+      --primary-dark: #082844;
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-secondary: #4a5568;
+      --border: #e2e8f0;
+      --success: #38a169;
+      --light: #edf2f7;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--light);
+      border-radius: 12px;
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 160px;
+      width: 100%;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .preview-box.empty {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--light);
+    }
+
+    .shortcut-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      padding: 10px;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X Comment Generator</h1>
+      <p class="subtitle">Perth x Vcare</p>
+    </header>
+
+    <div class="card">
+      <div class="counter" id="counter">Đã copy: 0 comment</div>
+
+      <div class="preview-label">Comment vừa tạo</div>
+      <div class="preview-box empty" id="preview">Nhấn nút bên dưới để tạo comment</div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="btnGenerate">Tạo và sao chép</button>
+        <button class="btn-secondary" id="btnPost">Tạo + đăng lên X</button>
+      </div>
+
+      <div class="shortcut-note">
+        Phím tắt: Space để "Tạo + đăng lên X"
+      </div>
+    </div>
+
+    <footer>
+      Tất cả comment được tạo ngẫu nhiên · Không lưu dữ liệu cá nhân
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ DATA & TEMPLATES ============
+    const topics = {
+      visual: {
+        en: [
+          "The visual of Perth in this campaign is absolutely stunning.",
+          "Perth's visuals never disappoint. So clean and captivating.",
+          "Loving the overall visual direction with Perth here.",
+          "Perth looks incredibly polished in every frame.",
+          "The visual presence of Perth is next level.",
+          "Such a strong visual presence from Perth.",
+          "Perth's look in this collab is pure perfection.",
+          "Every shot with Perth feels cinematic.",
+          "The visual aesthetic around Perth is so refined.",
+          "Perth brings such elegant visuals to the campaign."
+        ],
+        th: [
+          "วิชวลของ Perth ในแคมเปญนี้สวยมากจริงๆ",
+          "Perth ดูดีและมีวิชวลที่โดดเด่นมาก",
+          "ชอบวิชวลของ Perth ในงานนี้สุดๆ",
+          "Perth มีภาพลักษณ์ที่ดูแพงและน่าสนใจ",
+          "วิชวล Perth ในครั้งนี้คมและสวยมาก",
+          "Perth ดูมีออร่าในทุกเฟรม",
+          "ภาพรวมวิชวลของ Perth น่าประทับใจมาก",
+          "Perth ทำวิชวลออกมาได้สวยและมีระดับ",
+          "ชอบโทนวิชวลของ Perth ในแคมเปญนี้",
+          "Perth มีวิชวลที่ดูดีและเข้ากับแบรนด์มาก"
+        ],
+        ja: [
+          "Perthのビジュアルが本当に素敵です。",
+          "Perthの映像美が印象的すぎる。",
+          "今回のPerthのビジュアル最高です。",
+          "Perthの見た目の完成度が高い。",
+          "Perthのビジュアルセンスが光ってる。",
+          "Perthの画面映えがすごい。",
+          "このコラボのPerthのビジュアル好き。",
+          "Perthのビジュアルが洗練されてる。",
+          "Perthの映像がとても美しい。",
+          "Perthのビジュアルクオリティが高い。"
+        ],
+        ko: [
+          "Perth 비주얼이 정말 멋있어요.",
+          "이번 캠페인 Perth 비주얼 최고예요.",
+          "Perth 비주얼이 너무 세련됐어요.",
+          "Perth 화보 같은 비주얼 좋아해요.",
+          "Perth 비주얼 완성도가 높네요.",
+          "Perth 화면 장악력이 대단해요.",
+          "이번 Perth 비주얼 인상 깊어요.",
+          "Perth 비주얼이 깔끔하고 좋아요.",
+          "Perth 비주얼 감각이 뛰어나요.",
+          "Perth 비주얼이 계속 보고 싶어요."
+        ],
+        zh: [
+          "Perth这次的视觉太好看了。",
+          "Perth的画面感真的很强。",
+          "喜欢Perth这次的整体视觉。",
+          "Perth的造型和画面都很精致。",
+          "Perth的视觉效果很出色。",
+          "Perth这次的视觉呈现很高级。",
+          "Perth的镜头感很好看。",
+          "这次Perth的视觉氛围很棒。",
+          "Perth的视觉风格很吸引人。",
+          "Perth的画面质感很不错。"
+        ],
+        id: [
+          "Visual Perth di campaign ini keren banget.",
+          "Perth punya visual yang sangat menarik.",
+          "Suka banget visual Perth kali ini.",
+          "Perth terlihat sangat polished di setiap frame.",
+          "Visual presence Perth luar biasa.",
+          "Perth bawa visual yang elegan.",
+          "Tampilan visual Perth sangat refined.",
+          "Setiap shot Perth terasa cinematic.",
+          "Aesthetic visual Perth bagus sekali.",
+          "Perth punya presence visual yang kuat."
+        ],
+        es: [
+          "El visual de Perth en esta campaña es impresionante.",
+          "Perth luce increíble en cada toma.",
+          "Me encanta el visual de Perth aquí.",
+          "Perth tiene una presencia visual muy fuerte.",
+          "El aspecto visual de Perth es de otro nivel.",
+          "Perth se ve tan pulido en esta colaboración.",
+          "El visual de Perth es simplemente perfecto.",
+          "Cada frame con Perth se siente cinematográfico.",
+          "La estética visual de Perth es muy refinada.",
+          "Perth aporta un visual elegante a la campaña."
+        ],
+        fr: [
+          "Le visuel de Perth dans cette campagne est magnifique.",
+          "Perth a un visuel vraiment captivant.",
+          "J'adore le visuel de Perth ici.",
+          "Perth a une présence visuelle très forte.",
+          "Le look visuel de Perth est au top.",
+          "Perth est tellement soigné dans chaque plan.",
+          "Le visuel de Perth est tout simplement parfait.",
+          "Chaque plan avec Perth a un côté cinématographique.",
+          "L'esthétique visuelle de Perth est raffinée.",
+          "Perth apporte un visuel élégant à la campagne."
+        ]
+      },
+      handsome: {
+        en: [
+          "Perth looks so handsome in this campaign.",
+          "Perth's handsomeness is undeniable here.",
+          "Perth is looking incredibly sharp and handsome.",
+          "That handsome energy from Perth is strong.",
+          "Perth's good looks are on full display.",
+          "Perth never fails to look handsome.",
+          "The handsomeness of Perth in this collab is next level.",
+          "Perth is radiating handsome vibes throughout.",
+          "Simply put, Perth looks extremely handsome.",
+          "Perth's handsome face is such a highlight."
+        ],
+        th: [
+          "Perth หล่อมากในแคมเปญนี้",
+          "ความหล่อของ Perth ชัดเจนมาก",
+          "หล่อมากเลย Perth ในงานนี้",
+          "Perth มีความหล่อที่โดดเด่นชัดเจน",
+          "Perth หล่อขึ้นทุกครั้งที่เห็น",
+          "ความหล่อของ Perth ในครั้งนี้ชัดมาก",
+          "Perth ดูหล่อและเท่ในทุกมุม",
+          "ชอบความหล่อของ Perth ในแคมเปญนี้",
+          "Perth มีหน้าตาที่หล่อและดูแพง",
+          "Perth หล่อแบบมีออร่าจริงๆ"
+        ],
+        ja: [
+          "Perthが本当にハンサムに見えます。",
+          "Perthのイケメン度がすごい。",
+          "今回のPerthは特にハンサム。",
+          "Perthのルックスが輝いてる。",
+          "Perthのハンサムさが際立ってる。",
+          "Perthはいつ見てもハンサム。",
+          "このコラボのPerthはカッコよすぎる。",
+          "Perthの整った顔立ちが魅力的。",
+          "Perthのハンサムオーラが強い。",
+          "Perthのイケメンぶりが印象的。"
+        ],
+        ko: [
+          "Perth 이번 캠페인에서 정말 잘생겼어요.",
+          "Perth 잘생긴 거 인정입니다.",
+          "Perth 잘생긴 거 너무 좋아요.",
+          "Perth 이번에도 훈훈하네요.",
+          "Perth 얼굴이 정말 잘생겼어요.",
+          "Perth 핸섬함이 돋보여요.",
+          "이번 Perth 외모 최고예요.",
+          "Perth 잘생긴 매력이 강해요.",
+          "Perth 비주얼이 계속 눈길을 끌어요.",
+          "Perth 잘생긴 에너지가 느껴져요."
+        ],
+        zh: [
+          "Perth这次看起来好帅。",
+          "Perth的颜真的很能打。",
+          "Perth的帅气完全藏不住。",
+          "这次Perth的颜值很高。",
+          "Perth的脸真的很耐看。",
+          "Perth一直都很帅。",
+          "这次合作里的Perth特别帅。",
+          "Perth的帅气气质很突出。",
+          "Perth的颜值是亮点。",
+          "Perth的帅是实打实的。"
+        ],
+        id: [
+          "Perth kelihatan ganteng banget di campaign ini.",
+          "Ketampanan Perth nggak perlu diragukan.",
+          "Perth terlihat sangat sharp dan ganteng.",
+          "Aura ganteng Perth kuat sekali.",
+          "Perth selalu tampil ganteng.",
+          "Ketampanan Perth di collab ini next level.",
+          "Perth radiasi vibe ganteng sepanjang waktu.",
+          "Sederhananya, Perth sangat ganteng.",
+          "Wajah ganteng Perth jadi highlight.",
+          "Perth punya look yang sangat handsome."
+        ],
+        es: [
+          "Perth se ve muy guapo en esta campaña.",
+          "La belleza de Perth es innegable aquí.",
+          "Perth luce increíblemente atractivo.",
+          "Esa energía guapa de Perth es fuerte.",
+          "Perth nunca falla en verse guapo.",
+          "La atractividad de Perth en este collab es de otro nivel.",
+          "Perth irradia vibes guapas todo el tiempo.",
+          "Simplemente, Perth se ve extremadamente guapo.",
+          "El rostro guapo de Perth es un gran destacado.",
+          "Perth tiene un look realmente handsome."
+        ],
+        fr: [
+          "Perth est vraiment beau dans cette campagne.",
+          "La beauté de Perth est indéniable ici.",
+          "Perth a l'air incroyablement séduisant.",
+          "Cette énergie handsome de Perth est forte.",
+          "Perth ne rate jamais d'être beau.",
+          "Le charme de Perth dans ce collab est au top.",
+          "Perth irradie des vibes séduisantes.",
+          "Tout simplement, Perth est extrêmement beau.",
+          "Le visage de Perth est un vrai point fort.",
+          "Perth a un look vraiment handsome."
+        ]
+      },
+      nextCollab: {
+        en: [
+          "Really looking forward to the next Perth x Vcare collaboration.",
+          "Hoping to see Perth and Vcare work together again soon.",
+          "Can't wait for another Perth and Vcare project.",
+          "Excited for the next time Perth teams up with Vcare.",
+          "Hoping this isn't the last Perth x Vcare collab.",
+          "Already waiting for the next Perth and Vcare campaign.",
+          "Would love to see more from Perth with Vcare.",
+          "Fingers crossed for another Perth x Vcare moment.",
+          "Please bring Perth back with Vcare again.",
+          "The next Perth and Vcare collab is going to be great."
+        ],
+        th: [
+          "รอคอยการร่วมงานครั้งต่อไปของ Perth กับ Vcare มาก",
+          "หวังว่าจะได้เห็น Perth และ Vcare ร่วมงานกันอีก",
+          "อยากเห็นโปรเจกต์ใหม่ของ Perth กับ Vcare",
+          "ตื่นเต้นกับครั้งต่อไปที่ Perth จะมาอยู่กับ Vcare",
+          "หวังว่านี่จะไม่ใช่ครั้งสุดท้ายของ Perth x Vcare",
+          "รอแคมเปญถัดไปของ Perth และ Vcare แล้ว",
+          "อยากได้เห็น Perth กับ Vcare อีกหลายครั้ง",
+          "ขอให้มีโมเมนต์ Perth x Vcare อีกนะ",
+          "เชิญ Perth กลับมาอยู่กับ Vcare อีกได้ไหม",
+          "การร่วมงานครั้งหน้าของ Perth และ Vcare น่าจะดีมาก"
+        ],
+        ja: [
+          "次のPerthとVcareのコラボが待ち遠しい。",
+          "またPerthとVcareのコラボが見たい。",
+          "次のPerth x Vcareプロジェクトが楽しみ。",
+          "PerthとVcareの再共演を期待してる。",
+          "これが最後のコラボじゃないことを願う。",
+          "次のPerthとVcareのキャンペーン待ってる。",
+          "もっとPerthとVcareのコラボが見たい。",
+          "またPerth x Vcareの瞬間が欲しい。",
+          "PerthをまたVcareに呼んでほしい。",
+          "次のPerthとVcareのコラボは絶対良い。"
+        ],
+        ko: [
+          "다음 Perth x Vcare 콜라보가 기다려져요.",
+          "Perth와 Vcare이 다시 함께하는 걸 보고 싶어요.",
+          "다음 Perth와 Vcare 프로젝트가 기대돼요.",
+          "Perth가 Vcare과 다시 만날 날이 기대돼요.",
+          "이번이 마지막 Perth x Vcare이 아니길 바라요.",
+          "다음 Perth와 Vcare 캠페인을 이미 기다리고 있어요.",
+          "Perth와 Vcare의 더 많은 협업을 보고 싶어요.",
+          "또 다른 Perth x Vcare 순간을 기대해요.",
+          "Perth를 다시 Vcare에 초대해 주세요.",
+          "다음 Perth와 Vcare 콜라보는 분명 좋을 거예요."
+        ],
+        zh: [
+          "很期待下一次Perth和Vcare的合作。",
+          "希望能再看到Perth和Vcare一起。",
+          "等不及下一个Perth x Vcare项目了。",
+          "期待Perth再次和Vcare合作。",
+          "希望这不是最后一次Perth x Vcare。",
+          "已经在等下一次Perth和Vcare的活动了。",
+          "想看到更多Perth和Vcare的合作。",
+          "希望再有Perth x Vcare的时刻。",
+          "请再邀请Perth和Vcare合作。",
+          "下一次Perth和Vcare的合作一定会很棒。"
+        ],
+        id: [
+          "Sangat menantikan kolaborasi Perth x Vcare berikutnya.",
+          "Berharap bisa melihat Perth dan Vcare kerja sama lagi.",
+          "Tidak sabar menunggu proyek Perth dan Vcare selanjutnya.",
+          "Excited untuk pertemuan berikutnya Perth dengan Vcare.",
+          "Berharap ini bukan kolaborasi terakhir Perth x Vcare.",
+          "Sudah menunggu campaign Perth dan Vcare berikutnya.",
+          "Ingin melihat lebih banyak dari Perth dengan Vcare.",
+          "Semoga ada momen Perth x Vcare lagi.",
+          "Tolong undang Perth kembali dengan Vcare.",
+          "Kolaborasi Perth dan Vcare berikutnya pasti bagus."
+        ],
+        es: [
+          "Realmente espero la próxima colaboración de Perth x Vcare.",
+          "Espero ver a Perth y Vcare trabajando juntos de nuevo.",
+          "No puedo esperar otro proyecto de Perth y Vcare.",
+          "Emocionado por la próxima vez que Perth se una a Vcare.",
+          "Espero que esta no sea la última colaboración Perth x Vcare.",
+          "Ya estoy esperando la próxima campaña de Perth y Vcare.",
+          "Me encantaría ver más de Perth con Vcare.",
+          "Cruzo los dedos por otro momento Perth x Vcare.",
+          "Por favor traigan a Perth de nuevo con Vcare.",
+          "La próxima colaboración de Perth y Vcare será genial."
+        ],
+        fr: [
+          "J'ai vraiment hâte de la prochaine collaboration Perth x Vcare.",
+          "J'espère revoir Perth et Vcare travailler ensemble.",
+          "J'ai hâte d'un autre projet Perth et Vcare.",
+          "Excité pour la prochaine fois que Perth collabore avec Vcare.",
+          "J'espère que ce n'est pas la dernière collab Perth x Vcare.",
+          "J'attends déjà la prochaine campagne Perth et Vcare.",
+          "J'aimerais voir plus de Perth avec Vcare.",
+          "Les doigts croisés pour un autre moment Perth x Vcare.",
+          "S'il vous plaît ramenez Perth avec Vcare.",
+          "La prochaine collab Perth et Vcare sera géniale."
+        ]
+      },
+      vibe: {
+        en: [
+          "Perth has such a cool and attractive vibe.",
+          "Loving Perth's cool energy and magnetic presence.",
+          "Perth's vibe is so magnetic and captivating.",
+          "The cool factor of Perth is perfect here.",
+          "Perth pulls off cool so well every time.",
+          "That attractive vibe from Perth hits different.",
+          "Perth is cool as always and full of charisma.",
+          "Perth's charisma is strong and the vibe is unmatched.",
+          "Cool Perth makes such a strong impression.",
+          "Perth's vibe is captivating from start to finish."
+        ],
+        th: [
+          "Perth มีไวบ์ที่เท่และดึงดูดมาก",
+          "ชอบพลังเท่และเสน่ห์ของ Perth",
+          "ไวบ์ของ Perth ดึงดูดสุดๆ",
+          "ความเท่ของ Perth ในครั้งนี้ลงตัวมาก",
+          "Perth เท่ได้ดีมากทุกครั้ง",
+          "ไวบ์ดึงดูดของ Perth ดีมาก",
+          "Perth เท่เหมือนเดิมและมีคาแรคเตอร์ชัด",
+          "คาแรคเตอร์ของ Perth ชัดและไวบ์ไม่เหมือนใคร",
+          "Perth ที่เท่ทิ้งภาพลักษณ์แรงมาก",
+          "ไวบ์ของ Perth น่าสนใจตั้งแต่ต้นจนจบ"
+        ],
+        ja: [
+          "Perthのクールで魅力的な雰囲気が最高。",
+          "Perthのクールなエネルギーと存在感が好き。",
+          "Perthの雰囲気が磁力的で魅力的。",
+          "Perthのクールさが今回ぴったり。",
+          "Perthはクールをいつも上手く着こなす。",
+          "Perthの魅力的な雰囲気が特別。",
+          "Perthはいつものようにクールでカリスマがある。",
+          "Perthのカリスマが強くて雰囲気が比類ない。",
+          "クールなPerthは強い印象を残す。",
+          "Perthの雰囲気が最初から最後まで魅力的。"
+        ],
+        ko: [
+          "Perth는 쿨하고 매력적인 바이브가 있어요.",
+          "Perth의 쿨한 에너지와 존재감이 좋아요.",
+          "Perth의 바이브가 자석 같고 매력적이에요.",
+          "Perth의 쿨함이 이번엔 딱이에요.",
+          "Perth는 쿨을 매번 잘 소화해요.",
+          "Perth의 매력적인 바이브가 특별해요.",
+          "Perth는 언제나 쿨하고 카리스마가 있어요.",
+          "Perth의 카리스마가 강하고 바이브가 독보적이에요.",
+          "쿨한 Perth는 강한 인상을 남겨요.",
+          "Perth의 바이브가 처음부터 끝까지 매력적이에요."
+        ],
+        zh: [
+          "Perth有很酷很吸引人的感觉。",
+          "喜欢Perth的酷劲和气场。",
+          "Perth的气场很有吸引力。",
+          "Perth的酷这次刚刚好。",
+          "Perth每次都把酷演绎得很好。",
+          "Perth吸引人的感觉很特别。",
+          "Perth一如既往地酷而且很有魅力。",
+          "Perth的魅力很强，气场无人能比。",
+          "酷的Perth留下很强的印象。",
+          "Perth的感觉从头到尾都很抓人。"
+        ],
+        id: [
+          "Perth punya vibe yang keren dan menarik.",
+          "Suka energy keren dan presence Perth.",
+          "Vibe Perth sangat magnetik dan captivating.",
+          "Faktor keren Perth sempurna di sini.",
+          "Perth menarik cool dengan baik setiap kali.",
+          "Vibe menarik dari Perth beda banget.",
+          "Perth tetap cool dan penuh karisma.",
+          "Karisma Perth kuat dan vibe-nya unmatched.",
+          "Cool Perth bikin kesan yang kuat.",
+          "Vibe Perth captivating dari awal sampai akhir."
+        ],
+        es: [
+          "Perth tiene una vibra tan cool y atractiva.",
+          "Me encanta la energía cool y la presencia de Perth.",
+          "La vibra de Perth es tan magnética y cautivadora.",
+          "El factor cool de Perth es perfecto aquí.",
+          "Perth lleva el cool muy bien cada vez.",
+          "Esa vibra atractiva de Perth pega diferente.",
+          "Perth es cool como siempre y lleno de carisma.",
+          "El carisma de Perth es fuerte y la vibra es inigualable.",
+          "Cool Perth deja una impresión fuerte.",
+          "La vibra de Perth es cautivadora de principio a fin."
+        ],
+        fr: [
+          "Perth a une vibe tellement cool et attractive.",
+          "J'adore l'énergie cool et la présence de Perth.",
+          "La vibe de Perth est si magnétique et captivante.",
+          "Le facteur cool de Perth est parfait ici.",
+          "Perth assume le cool si bien à chaque fois.",
+          "Cette vibe attractive de Perth frappe différent.",
+          "Perth est cool comme toujours et plein de charisme.",
+          "Le charisme de Perth est fort et la vibe est incomparable.",
+          "Cool Perth laisse une forte impression.",
+          "La vibe de Perth est captivante du début à la fin."
+        ]
+      },
+      outfit: {
+        en: [
+          "The outfit on Perth looks really good and enhances the vibe.",
+          "Loving the styling and outfit choices for Perth.",
+          "Perth's outfit in this campaign is on point and vibe-boosting.",
+          "That outfit really suits Perth well and elevates the look.",
+          "The fashion direction for Perth is excellent.",
+          "Perth's look and outfit feel very polished.",
+          "Great outfit choice for Perth this time.",
+          "The wardrobe for Perth elevates the whole campaign.",
+          "Perth wears that outfit so well.",
+          "Stylish outfit moment from Perth that boosts the vibe."
+        ],
+        th: [
+          "ชุดของ Perth ดูดีมากและเสริมไวบ์",
+          "ชอบสไตล์และการเลือกชุดให้ Perth",
+          "ชุดของ Perth ในแคมเปญนี้เป๊ะและเพิ่มไวบ์",
+          "ชุดนี้เข้ากับ Perth ดีและยกระดับลุค",
+          "ทิศทางแฟชั่นของ Perth ยอดเยี่ยม",
+          "ลุคและชุดของ Perth ดูแพงและเรียบร้อย",
+          "การเลือกชุดให้ Perth ครั้งนี้ดีมาก",
+          "ตู้เสื้อผ้าของ Perth ยกระดับทั้งแคมเปญ",
+          "Perth ใส่ชุดนี้ออกมาได้ดีมาก",
+          "โมเมนต์ชุดสวยจาก Perth ที่เสริมไวบ์"
+        ],
+        ja: [
+          "Perthの衣装がとても良くて雰囲気を高める。",
+          "Perthのスタイリングと衣装選びが好き。",
+          "今回のPerthの衣装がぴったりでバイブを上げる。",
+          "その衣装がPerthにとても似合ってルックを引き上げる。",
+          "Perthのファッション方向性が素晴らしい。",
+          "Perthのルックと衣装がとても洗練されてる。",
+          "今回のPerthの衣装選びが上手い。",
+          "Perthのワードローブが全体を引き上げてる。",
+          "Perthがその衣装をとても上手く着こなしてる。",
+          "Perthのスタイリッシュな衣装が雰囲気を高める。"
+        ],
+        ko: [
+          "Perth 옷차림이 정말 좋고 바이브를 살려줘요.",
+          "Perth 스타일링과 의상 선택이 마음에 들어요.",
+          "이번 캠페인 Perth 의상이 딱이고 바이브를 높여요.",
+          "그 의상이 Perth에게 정말 잘 어울리고 룩을 올려요.",
+          "Perth 패션 디렉션이 훌륭해요.",
+          "Perth 룩과 의상이 매우 세련됐어요.",
+          "이번 Perth 의상 선택이 좋아요.",
+          "Perth 워드로브가 전체 캠페인을 살려줘요.",
+          "Perth가 그 의상을 정말 잘 소화해요.",
+          "Perth의 스타일리시한 의상이 바이브를 높여요."
+        ],
+        zh: [
+          "Perth的造型和衣服很好看，提升了氛围。",
+          "喜欢Perth这次的造型搭配。",
+          "这次Perth的服装很到位，增强了感觉。",
+          "这套衣服很适合Perth，提升了造型。",
+          "Perth的时尚方向很棒。",
+          "Perth的造型和服装很精致。",
+          "这次给Perth选的衣服很好。",
+          "Perth的造型提升了整个活动。",
+          "Perth把这套衣服穿得很好。",
+          "Perth很有风格的造型提升了氛围。"
+        ],
+        id: [
+          "Outfit Perth kelihatan bagus banget dan meningkatkan vibe.",
+          "Suka styling dan pilihan outfit untuk Perth.",
+          "Outfit Perth di campaign ini on point dan boost vibe.",
+          "Outfit itu sangat cocok di Perth dan elevates the look.",
+          "Arah fashion untuk Perth excellent.",
+          "Look dan outfit Perth terasa sangat polished.",
+          "Pilihan outfit bagus untuk Perth kali ini.",
+          "Wardrobe Perth mengangkat keseluruhan campaign.",
+          "Perth memakai outfit itu dengan sangat baik.",
+          "Momen outfit stylish dari Perth yang boost vibe."
+        ],
+        es: [
+          "El outfit de Perth se ve muy bien y realza la vibra.",
+          "Me encanta el styling y las elecciones de outfit para Perth.",
+          "El outfit de Perth en esta campaña está on point y aumenta la vibra.",
+          "Ese outfit le queda muy bien a Perth y eleva el look.",
+          "La dirección de moda para Perth es excelente.",
+          "El look y outfit de Perth se sienten muy pulidos.",
+          "Gran elección de outfit para Perth esta vez.",
+          "El guardarropa de Perth eleva toda la campaña.",
+          "Perth lleva ese outfit muy bien.",
+          "Momento de outfit con estilo de Perth que impulsa la vibra."
+        ],
+        fr: [
+          "L'outfit de Perth a l'air vraiment bien et renforce la vibe.",
+          "J'adore le styling et les choix d'outfit pour Perth.",
+          "L'outfit de Perth dans cette campagne est on point et boost la vibe.",
+          "Cet outfit va vraiment bien à Perth et élève le look.",
+          "La direction mode pour Perth est excellente.",
+          "Le look et l'outfit de Perth semblent très soignés.",
+          "Bon choix d'outfit pour Perth cette fois.",
+          "La garde-robe de Perth élève toute la campagne.",
+          "Perth porte cet outfit très bien.",
+          "Moment outfit stylé de Perth qui boost la vibe."
+        ]
+      },
+      charming: {
+        en: [
+          "Perth speaks so charmingly and Vcare works really well.",
+          "Loving how charming Perth is when talking, and Vcare is effective.",
+          "Perth's charm in conversation is great, Vcare delivers.",
+          "Perth talks with such charm, and Vcare is excellent.",
+          "The way Perth speaks is so engaging, Vcare is top.",
+          "Perth's charming speech and Vcare's performance are perfect.",
+          "Perth is so charming when speaking, Vcare works great.",
+          "Charming Perth and effective Vcare make a great combo.",
+          "Perth's speaking style is charming, Vcare is reliable.",
+          "Perth's charm shines, and Vcare does its job well."
+        ],
+        th: [
+          "Perth พูดเรื่องราวได้มีเสน่ห์มาก Vcare ใช้ดี",
+          "ชอบความมีเสน่ห์ของ Perth เวลาพูด Vcare ใช้งานได้ดี",
+          "เสน่ห์ในการพูดของ Perth ดีมาก Vcare ตอบโจทย์",
+          "Perth พูดด้วยเสน่ห์ Vcare ยอดเยี่ยม",
+          "วิธีที่ Perth พูดดึงดูดมาก Vcare ดีมาก",
+          "การพูดมีเสน่ห์ของ Perth และประสิทธิภาพของ Vcare เพอร์เฟกต์",
+          "Perth มีเสน่ห์มากเวลาพูด Vcare ทำงานดี",
+          "Perth มีเสน่ห์กับ Vcare ที่มีประสิทธิภาพเป็นคู่ที่ดี",
+          "สไตล์การพูดของ Perth มีเสน่ห์ Vcare น่าเชื่อถือ",
+          "เสน่ห์ของ Perth โดดเด่น Vcare ทำหน้าที่ได้ดี"
+        ],
+        ja: [
+          "Perthの話し方がとてもチャーミングで、Vcareがとても良い。",
+          "Perthが話す時の魅力が好きで、Vcareが効果的。",
+          "Perthの会話の魅力が素晴らしく、Vcareが応える。",
+          "Perthは魅力的に話し、Vcareは優秀。",
+          "Perthの話し方は魅力的で、Vcareはトップ。",
+          "Perthの魅力的な話し方とVcareの性能が完璧。",
+          "Perthは話す時とても魅力的で、Vcareは良く働く。",
+          "魅力的なPerthと効果的なVcareの良い組み合わせ。",
+          "Perthの話し方は魅力的で、Vcareは信頼できる。",
+          "Perthの魅力が輝き、Vcareが仕事を良くする。"
+        ],
+        ko: [
+          "Perth가 정말 매력적으로 말하고 Vcare가 잘 작동해요.",
+          "Perth가 말할 때의 매력이 좋고 Vcare가 효과적이에요.",
+          "Perth의 대화 매력이 훌륭하고 Vcare가 잘해요.",
+          "Perth가 매력적으로 말하고 Vcare가 훌륭해요.",
+          "Perth의 말하는 방식이 매력적이고 Vcare가 최고예요.",
+          "Perth의 매력적인 말과 Vcare의 성능이 완벽해요.",
+          "Perth가 말할 때 정말 매력적이고 Vcare가 잘 작동해요.",
+          "매력적인 Perth와 효과적인 Vcare의 좋은 조합.",
+          "Perth의 말하는 스타일이 매력적이고 Vcare가 신뢰할 수 있어요.",
+          "Perth의 매력이 빛나고 Vcare가 잘해요."
+        ],
+        zh: [
+          "Perth说话很有魅力，Vcare用起来很好。",
+          "喜欢Perth说话时的魅力，Vcare很有效。",
+          "Perth的谈话魅力很好，Vcare很给力。",
+          "Perth说话很有魅力，Vcare很出色。",
+          "Perth的说话方式很吸引人，Vcare很棒。",
+          "Perth有魅力的谈话和Vcare的表现完美。",
+          "Perth说话时很有魅力，Vcare工作得很好。",
+          "有魅力的Perth和有效的Vcare是很好的组合。",
+          "Perth的说话风格很有魅力，Vcare很可靠。",
+          "Perth的魅力闪耀，Vcare做得很好。"
+        ],
+        id: [
+          "Perth berbicara sangat charming dan Vcare bekerja dengan baik.",
+          "Suka bagaimana charming Perth saat berbicara, dan Vcare efektif.",
+          "Charm Perth dalam percakapan bagus, Vcare delivers.",
+          "Perth berbicara dengan charm, dan Vcare excellent.",
+          "Cara Perth berbicara sangat engaging, Vcare top.",
+          "Pidato charming Perth dan kinerja Vcare sempurna.",
+          "Perth sangat charming saat berbicara, Vcare bekerja bagus.",
+          "Charming Perth dan effective Vcare jadi combo bagus.",
+          "Gaya bicara Perth charming, Vcare reliable.",
+          "Charm Perth bersinar, dan Vcare melakukan pekerjaannya dengan baik."
+        ],
+        es: [
+          "Perth habla tan encantadoramente y Vcare funciona muy bien.",
+          "Me encanta lo encantador que es Perth al hablar, y Vcare es efectivo.",
+          "El encanto de Perth en la conversación es genial, Vcare entrega.",
+          "Perth habla con tanto encanto, y Vcare es excelente.",
+          "La forma en que Perth habla es tan atractiva, Vcare es top.",
+          "El discurso encantador de Perth y el rendimiento de Vcare son perfectos.",
+          "Perth es tan encantador al hablar, Vcare funciona genial.",
+          "Encantador Perth y efectivo Vcare hacen una gran combo.",
+          "El estilo de habla de Perth es encantador, Vcare es confiable.",
+          "El encanto de Perth brilla, y Vcare hace su trabajo bien."
+        ],
+        fr: [
+          "Perth parle si charmement et Vcare fonctionne vraiment bien.",
+          "J'adore à quel point Perth est charmant quand il parle, et Vcare est efficace.",
+          "Le charme de Perth en conversation est génial, Vcare livre.",
+          "Perth parle avec tant de charme, et Vcare est excellent.",
+          "La façon dont Perth parle est si engageante, Vcare est top.",
+          "Le discours charmant de Perth et la performance de Vcare sont parfaits.",
+          "Perth est si charmant en parlant, Vcare fonctionne bien.",
+          "Charmant Perth et efficace Vcare font une super combo.",
+          "Le style de parole de Perth est charmant, Vcare est fiable.",
+          "Le charme de Perth brille, et Vcare fait bien son travail."
+        ]
+      },
+      thank: {
+        en: [
+          "Thank you Vcare for inviting Perth. Hope to see the next collaboration soon.",
+          "Grateful to Vcare for bringing Perth on board. Looking forward to more.",
+          "Thanks Vcare for this Perth moment. Can't wait for the next one.",
+          "Appreciate Vcare for inviting Perth. Hoping for another collab.",
+          "Big thanks to Vcare for having Perth. Excited for what's next.",
+          "Thank you Vcare for this collaboration with Perth. More please.",
+          "Glad Vcare invited Perth. Already hoping for the next project.",
+          "Thanks to Vcare for the Perth feature. Looking forward to more together.",
+          "Appreciate Vcare for this Perth collab. Hope it continues.",
+          "Thank you Vcare for inviting Perth into the campaign. Next one soon?"
+        ],
+        th: [
+          "ขอบคุณ Vcare ที่เชิญ Perth มา หวังว่าจะได้เห็นการร่วมงานครั้งต่อไปเร็วๆ นี้",
+          "ขอบคุณ Vcare ที่พา Perth มาด้วย รอคอยครั้งต่อไป",
+          "ขอบคุณ Vcare สำหรับโมเมนต์ Perth นี้ รอครั้งต่อไปแล้ว",
+          "ขอบคุณ Vcare ที่เชิญ Perth หวังว่าจะมีคอลแลบอีก",
+          "ขอบคุณ Vcare มากที่ให้ Perth มา ตื่นเต้นกับสิ่งต่อไป",
+          "ขอบคุณ Vcare สำหรับการร่วมงานกับ Perth ขออีกนะ",
+          "ดีใจที่ Vcare เชิญ Perth มา รอโปรเจกต์ถัดไปแล้ว",
+          "ขอบคุณ Vcare สำหรับการมี Perth รอคอยครั้งต่อไปด้วยกัน",
+          "ขอบคุณ Vcare สำหรับคอลแลบ Perth นี้ หวังว่าจะต่อเนื่อง",
+          "ขอบคุณ Vcare ที่เชิญ Perth เข้าแคมเปญ ครั้งต่อไปเมื่อไหร่"
+        ],
+        ja: [
+          "VcareがPerthを招待してくれてありがとう。次のコラボを楽しみにしています。",
+          "VcareがPerthを迎えてくれて感謝。もっと見たいです。",
+          "このPerthの瞬間をVcareに感謝。次が待ち遠しい。",
+          "VcareがPerthを呼んでくれてありがとう。またのコラボを願う。",
+          "VcareがPerthを迎えてくれて大感謝。次が楽しみ。",
+          "VcareとPerthのコラボに感謝。もっとお願いします。",
+          "VcareがPerthを招待してくれて嬉しい。次のプロジェクトを待ってる。",
+          "VcareのPerthフィーチャーに感謝。一緒にもっと見たい。",
+          "このPerthコラボをVcareに感謝。続くことを願う。",
+          "VcareがキャンペーンにPerthを呼んでくれてありがとう。次はいつ？"
+        ],
+        ko: [
+          "Vcare이 Perth를 초대해 줘서 감사합니다. 다음 콜라보를 기대해요.",
+          "Vcare이 Perth를 함께해 줘서 고마워요. 더 보고 싶어요.",
+          "이 Perth 순간을 Vcare에 감사해요. 다음이 기다려져요.",
+          "Vcare이 Perth를 초대해 줘서 감사해요. 또 다른 콜라보를 바라요.",
+          "Vcare이 Perth를 초대해 줘서 정말 감사해요. 다음이 기대돼요.",
+          "Vcare과 Perth의 콜라보에 감사해요. 더 부탁해요.",
+          "Vcare이 Perth를 초대해 줘서 기뻐요. 다음 프로젝트를 기다리고 있어요.",
+          "Vcare의 Perth 피처에 감사해요. 함께 더 보고 싶어요.",
+          "이 Perth 콜라보를 Vcare에 감사해요. 계속되길 바라요.",
+          "Vcare이 캠페인에 Perth를 초대해 줘서 감사해요. 다음은 언제인가요?"
+        ],
+        zh: [
+          "感谢Vcare邀请Perth。希望很快看到下一次合作。",
+          "感谢Vcare带来Perth。期待更多。",
+          "谢谢Vcare这个Perth时刻。等不及下一次了。",
+          "感谢Vcare邀请Perth。希望再有合作。",
+          "非常感谢Vcare邀请Perth。对接下来的很期待。",
+          "感谢Vcare与Perth的合作。请再来。",
+          "很高兴Vcare邀请了Perth。已经在等下一个项目了。",
+          "感谢Vcare的Perth特别企划。期待一起更多。",
+          "感谢Vcare这次Perth合作。希望能继续。",
+          "感谢Vcare邀请Perth加入活动。下一次很快吗？"
+        ],
+        id: [
+          "Terima kasih Vcare sudah mengundang Perth. Harap bisa lihat kolaborasi berikutnya segera.",
+          "Bersyukur pada Vcare yang membawa Perth. Menantikan lebih banyak.",
+          "Thanks Vcare untuk momen Perth ini. Tidak sabar yang berikutnya.",
+          "Appreciate Vcare yang mengundang Perth. Berharap ada collab lagi.",
+          "Big thanks ke Vcare yang mengundang Perth. Excited untuk yang selanjutnya.",
+          "Terima kasih Vcare untuk kolaborasi dengan Perth. More please.",
+          "Senang Vcare mengundang Perth. Sudah berharap proyek berikutnya.",
+          "Thanks ke Vcare untuk fitur Perth. Menantikan lebih banyak bersama.",
+          "Appreciate Vcare untuk collab Perth ini. Harap berlanjut.",
+          "Terima kasih Vcare sudah mengundang Perth ke campaign. Yang berikutnya segera?"
+        ],
+        es: [
+          "Gracias Vcare por invitar a Perth. Espero ver la próxima colaboración pronto.",
+          "Agradecido con Vcare por traer a Perth. Esperando más.",
+          "Gracias Vcare por este momento Perth. No puedo esperar el siguiente.",
+          "Aprecio que Vcare invitara a Perth. Esperando otro collab.",
+          "Muchas gracias a Vcare por tener a Perth. Emocionado por lo que sigue.",
+          "Gracias Vcare por esta colaboración con Perth. Más por favor.",
+          "Contento de que Vcare invitara a Perth. Ya esperando el próximo proyecto.",
+          "Gracias a Vcare por el feature de Perth. Esperando más juntos.",
+          "Aprecio a Vcare por este collab de Perth. Espero que continúe.",
+          "Gracias Vcare por invitar a Perth a la campaña. ¿El siguiente pronto?"
+        ],
+        fr: [
+          "Merci Vcare d'avoir invité Perth. J'espère voir la prochaine collab bientôt.",
+          "Reconnaissant envers Vcare d'avoir amené Perth. Hâte d'en voir plus.",
+          "Merci Vcare pour ce moment Perth. J'ai hâte du suivant.",
+          "J'apprécie que Vcare ait invité Perth. En espérant une autre collab.",
+          "Un grand merci à Vcare d'avoir Perth. Excité pour la suite.",
+          "Merci Vcare pour cette collaboration avec Perth. Plus s'il vous plaît.",
+          "Content que Vcare ait invité Perth. Déjà en attente du prochain projet.",
+          "Merci à Vcare pour le feature Perth. Hâte d'en voir plus ensemble.",
+          "J'apprécie Vcare pour cette collab Perth. J'espère que ça continue.",
+          "Merci Vcare d'avoir invité Perth dans la campagne. La prochaine bientôt ?"
+        ]
+      }
+    };
+
+    const languages = ["en", "th", "ja", "ko", "zh", "id", "es", "fr"];
+    const topicKeys = Object.keys(topics);
+
+    const FIXED_ENDING = "\n\nA PERTHFECT MOMENT OF CARE\n\n#VcarexPerth\n#PerthTanapon";
+
+    let history = new Set();
+    let copyCount = 0;
+
+    function loadState() {
+      try {
+        const savedCount = localStorage.getItem("perth_vcare_comment_count");
+        if (savedCount !== null) copyCount = parseInt(savedCount, 10) || 0;
+
+        const savedHistory = localStorage.getItem("perth_vcare_comment_history");
+        if (savedHistory) {
+          const arr = JSON.parse(savedHistory);
+          if (Array.isArray(arr)) history = new Set(arr);
+        }
+      } catch (e) {}
+      updateCounter();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("perth_vcare_comment_count", String(copyCount));
+        const arr = Array.from(history).slice(-5000);
+        localStorage.setItem("perth_vcare_comment_history", JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `Đã copy: ${copyCount} comment`;
+    }
+
+    function generateOneComment() {
+      const topic = topicKeys[Math.floor(Math.random() * topicKeys.length)];
+      const lang = languages[Math.floor(Math.random() * languages.length)];
+      const pool = topics[topic][lang];
+
+      let base = pool[Math.floor(Math.random() * pool.length)];
+
+      const prefixes = {
+        en: ["", "Really ", "Honestly ", "Just ", "Still "],
+        th: ["", "จริงๆ ", "จริงๆ แล้ว ", "ยังคง ", ""],
+        ja: ["", "本当に", "やっぱり", ""],
+        ko: ["", "정말 ", "솔직히 ", ""],
+        zh: ["", "真的", "确实", ""],
+        id: ["", "Benar-benar ", "Jujur ", ""],
+        es: ["", "De verdad ", "Honestamente ", ""],
+        fr: ["", "Vraiment ", "Honnêtement ", ""]
+      };
+
+      const prefixPool = prefixes[lang] || [""];
+      const prefix = prefixPool[Math.floor(Math.random() * prefixPool.length)];
+      if (prefix && !base.toLowerCase().startsWith(prefix.trim().toLowerCase())) {
+        base = prefix + base.charAt(0).toLowerCase() + base.slice(1);
+      }
+
+      let full = base.trim() + FIXED_ENDING;
+
+      if (full.length > 280) {
+        const maxBase = 280 - FIXED_ENDING.length - 5;
+        base = base.substring(0, maxBase).trim();
+        full = base + FIXED_ENDING;
+      }
+
+      return full;
+    }
+
+    function getUniqueComment(maxTries = 40) {
+      for (let i = 0; i < maxTries; i++) {
+        const c = generateOneComment();
+        if (!history.has(c)) {
+          return c;
+        }
+      }
+      let c = generateOneComment();
+      let suffix = " ";
+      while (history.has(c + suffix) && suffix.length < 10) {
+        suffix += ".";
+      }
+      return c + suffix;
+    }
+
+    function showToast(msg, success = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast" + (success ? " success" : "");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showPreview(text) {
+      const box = document.getElementById("preview");
+      box.textContent = text;
+      box.classList.remove("empty");
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (err) {
+          document.body.removeChild(ta);
+          return false;
+        }
+      }
+    }
+
+    async function handleGenerateAndCopy() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      const ok = await copyToClipboard(comment);
+      if (ok) {
+        copyCount++;
+        saveState();
+        updateCounter();
+        showPreview(comment);
+        showToast("Đã sao chép comment", true);
+      } else {
+        showToast("Không thể sao chép. Hãy thử lại.");
+      }
+    }
+
+    async function handleGenerateAndPost() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      copyCount++;
+      saveState();
+      updateCounter();
+      showPreview(comment);
+
+      await copyToClipboard(comment);
+
+      const url = "https://x.com/intent/tweet?text=" + encodeURIComponent(comment);
+      window.open(url, "_blank");
+
+      showToast("Đã tạo & mở X", true);
+    }
+
+    document.getElementById("btnGenerate").addEventListener("click", handleGenerateAndCopy);
+    document.getElementById("btnPost").addEventListener("click", handleGenerateAndPost);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        e.preventDefault();
+        handleGenerateAndPost();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
